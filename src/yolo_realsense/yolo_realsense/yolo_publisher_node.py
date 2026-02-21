@@ -15,6 +15,8 @@ import numpy as np
 import cv2
 from ultralytics import YOLO
 from message_filters import Subscriber, ApproximateTimeSynchronizer
+import os
+from ament_index_python.packages import get_package_share_directory
 
 
 class YoloVisualPublisher(Node):
@@ -22,7 +24,7 @@ class YoloVisualPublisher(Node):
         super().__init__('yolo_visual_publisher')
 
         # Parameters
-        self.declare_parameter('model_path', '/home/ycm/frbot_ws/best.pt')
+        self.declare_parameter('model_name', 'best.pt')
         self.declare_parameter('camera_frame', 'd405_optical_frame')
         self.declare_parameter('target_topic', 'target_point')
         self.declare_parameter('color_topic', '/camera/camera/color/image_rect_raw')
@@ -31,7 +33,10 @@ class YoloVisualPublisher(Node):
         self.declare_parameter('show_visualization', True)
         self.declare_parameter('confidence_threshold', 0.5)
 
-        model_path = self.get_parameter('model_path').value
+        model_name = self.get_parameter('model_name').value
+        yolo_realsense_share_dir = get_package_share_directory('yolo_realsense')
+        model_path = os.path.join(yolo_realsense_share_dir, 'models', model_name)
+        
         self.camera_frame = self.get_parameter('camera_frame').value
         target_topic = self.get_parameter('target_topic').value
         color_topic = self.get_parameter('color_topic').value

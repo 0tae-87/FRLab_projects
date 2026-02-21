@@ -1,3 +1,5 @@
+import os
+from glob import glob
 from setuptools import find_packages, setup
 
 package_name = 'yolo_realsense'
@@ -10,8 +12,9 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name, 'models'), glob('models/*.pt')),
     ],
-    install_requires=['setuptools'],
+    install_requires=['setuptools', 'numpy', 'ultralytics'],
     zip_safe=True,
     maintainer='frlab',
     maintainer_email='frlab@todo.todo',

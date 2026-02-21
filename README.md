@@ -1,96 +1,135 @@
-# FRBot Workspace
+# 🤖 FRBot Workspace
 
-Mobile Manipulator ROS2 Humble 워크스페이스
+Welcome to the `FRBot` project, a Mobile Manipulator workspace for ROS2 Humble. This document provides a comprehensive guide to the system's architecture, setup, and operation.
 
-## 메인 런치 파일
+---
+
+## 📋 Table of Contents
+
+- [🚀 Main Launch File](#-main-launch-file)
+- [🛠️ System Configuration](#️-system-configuration)
+- [🏗️ Package Structure](#️-package-structure)
+- [📦 Build Instructions](#-build-instructions)
+- [▶️ Execution](#️-execution)
+- [🎯 Using Pick & Place](#-using-pick--place)
+- [🔌 Topics](#-topics)
+
+---
+
+## 🚀 Main Launch File
+
+To bring the entire system online, use the main launch file:
 
 ```bash
 ros2 launch robot_bringup full_system_with_pickplace.launch.py
 ```
 
-모든 시스템을 순차적으로 실행:
-1. Mobile Manipulator MoveIt + Hardware (즉시)
-2. Dual RealSense Cameras + YOLO (5초 후)
-3. Web Interface (8초 후)
-4. Pick & Place Controller (12초 후)
+This command executes all system components in a coordinated sequence:
+1.  **Mobile Manipulator MoveIt + Hardware** (Starts immediately)
+2.  **Dual RealSense Cameras + YOLO** (Starts after 5 seconds)
+3.  **Web Interface** (Starts after 8 seconds)
+4.  **Pick & Place Controller** (Starts after 12 seconds)
+---
+## 🛠️ System Configuration
 
-## 시스템 구성
+The robot's hardware components are connected as follows:
 
-| 컴포넌트 | 통신 방식 | 포트 |
-|----------|-----------|------|
-| 모바일 베이스 (4WD) | RS485 Serial | `/dev/ttyUSB0`, `/dev/ttyUSB1` |
-| 매니퓰레이터 (4DOF) | USBCAN-UC12 | Channel 0 |
-| 그리퍼 | Serial | `/dev/ttyACM0` |
-| RealSense D405 | USB | Gripper Camera |
-| RealSense D455 | USB | Navigation Camera |
+| Component          | Communication | Port / Channel              |
+| ------------------ | ------------- | --------------------------- |
+| 🤖 Mobile Base (4WD) | RS485 Serial  | `/dev/ttyUSB0`, `/dev/ttyUSB1`|
+| 🦾 Manipulator (4DOF) | USBCAN-UC12   | Channel 0                   |
+| 🤏 Gripper          | Serial        | `/dev/ttyACM0`              |
+| 👁️ RealSense D405  | USB           | Gripper Camera              |
+| 👁️ RealSense D455  | USB           | Navigation Camera           |
 
-## 패키지 구조
+## 🏗️ Package Structure
+
+<details>
+<summary>Click to expand the workspace package structure</summary>
 
 ```
 frbot_ws/src/
 │
-├── robot_bringup/                    # 메인 런치 패키지
+├── robot_bringup/                    # Main launch package
 │   ├── launch/
-│   │   ├── full_system_with_pickplace.launch.py  # 메인 런치
+│   │   ├── full_system_with_pickplace.launch.py  # Main launch file
 │   │   ├── mobile_manipulator_moveit.launch.py   # MoveIt + Hardware
-│   │   └── dual_realsense.launch.py              # 카메라 + YOLO
+│   │   └── dual_realsense.launch.py              # Cameras + YOLO
 │   └── scripts/
-│       └── topic_pick_place.py                   # Pick & Place 컨트롤러
+│       └── topic_pick_place.py                   # Pick & Place controller
 │
-├── robot_description/                # URDF 모델
+├── robot_description/                # URDF models
 │   ├── urdf/
-│   │   ├── mobile_manipulator_usbcan_hardware.xacro  # 메인 URDF
+│   │   ├── mobile_manipulator_usbcan_hardware.xacro  # Main URDF
 │   │   ├── robot_core.xacro
 │   │   ├── ros2_control_mobile_manipulator_usbcan.urdf.xacro
-│   │   ├── arm_only/                 # 매니퓰레이터 URDF
-│   │   └── mobile_only/              # 모바일 베이스 URDF
-│   └── meshes/                       # 3D 메쉬
+│   │   ├── arm_only/                 # Manipulator-only URDF
+│   │   └── mobile_only/              # Mobile base-only URDF
+│   └── meshes/                       # 3D mesh files
 │
 ├── moveit/
-│   └── mobile_manipulator_moveit_config/  # MoveIt 설정
+│   └── mobile_manipulator_moveit_config/  # MoveIt configuration
 │       ├── config/                   # SRDF, kinematics, controllers
 │       └── launch/
 │
 ├── drivers/
-│   ├── myactuator_hardware/          # 매니퓰레이터 ros2_control
+│   ├── myactuator_hardware/          # Manipulator ros2_control driver
 │   │   └── src/myactuator_hardware_interface.cpp
-│   ├── md_motor_hardware/            # 모바일 베이스 ros2_control
+│   ├── md_motor_hardware/            # Mobile base ros2_control driver
 │   │   └── src/md_4wd_hardware.cpp
-│   ├── myactuator_rmd/               # USBCAN 드라이버 라이브러리
-│   └── serial-ros2/                  # 시리얼 통신 라이브러리
+│   ├── myactuator_rmd/               # USBCAN driver library
+│   └── serial-ros2/                  # Serial communication library
 │
-├── robot_web_interface/              # 웹 인터페이스
+├── robot_web_interface/              # Web-based interface
 │   ├── launch/web_interface.launch.py
-│   └── www/                          # 웹 페이지
+│   └── www/                          # HTML/CSS/JS files
 │
-├── yolo_realsense/                   # YOLO 객체 감지
+├── yolo_realsense/                   # YOLO object detection node
 │   └── yolo_realsense/yolo_node.py
 │
-├── navigation/                       # (미사용) 네비게이션
+├── navigation/                       # (Unused) Navigation packages
 │   ├── robot_nav2/
 │   └── robot_slam/
 │
-└── simulation/                       # (미사용) 시뮬레이션
+└── simulation/                       # (Unused) Simulation packages
     └── robot_gazebo/
 ```
 
-## 빌드
+</details>
+
+---
+
+## 📦 Build Instructions
+
+To build the workspace, follow these steps:
 
 ```bash
+# Navigate to your workspace directory
 cd ~/frbot_ws
+
+# Source the ROS2 environment
 source /opt/ros/humble/setup.bash
+
+# Build the packages
 colcon build --symlink-install
+
+# Source the new setup file
 source install/setup.bash
 ```
+---
+## ▶️ Execution
 
-## 실행
+### Full System
 
-### 전체 시스템
+Launch the entire robot system with the default parameters:
 ```bash
 ros2 launch robot_bringup full_system_with_pickplace.launch.py
 ```
 
-### 파라미터 옵션
+### Custom Parameters
+
+You can customize the launch with the following arguments:
+
 ```bash
 ros2 launch robot_bringup full_system_with_pickplace.launch.py \
     rviz:=true \
@@ -100,22 +139,26 @@ ros2 launch robot_bringup full_system_with_pickplace.launch.py \
     port_rear:=/dev/ttyUSB1 \
     enable_pickplace:=true
 ```
+---
 
-## Pick & Place 사용
+## 🎯 Using Pick & Place
 
-YOLO가 객체를 감지하면 자동으로 `/target_point` 토픽 발행 → Pick & Place 수행
+The pick and place functionality is triggered automatically when YOLO detects an object and publishes to the `/target_point` topic.
 
-수동 테스트:
+For manual testing, you can publish a point directly:
 ```bash
 ros2 topic pub /target_point geometry_msgs/PointStamped \
     "{header: {frame_id: 'd405_optical_frame'}, point: {x: 0.3, y: 0.0, z: 0.5}}"
 ```
+---
 
-## 토픽
+## 🔌 Topics
 
-| 토픽 | 타입 | 설명 |
-|------|------|------|
-| `/target_point` | `geometry_msgs/PointStamped` | Pick 목표 좌표 |
-| `/camera/camera/color/image_rect_raw` | `sensor_msgs/Image` | D405 컬러 이미지 |
-| `/camera/camera/depth/image_rect_raw` | `sensor_msgs/Image` | D405 깊이 이미지 |
-| `/cmd_vel` | `geometry_msgs/Twist` | 모바일 베이스 속도 명령 |
+Here are some of the key topics used in the system:
+
+| Topic                               | Type                             | Description                      |
+| ----------------------------------- | -------------------------------- | -------------------------------- |
+| `/target_point`                     | `geometry_msgs/PointStamped`     | Target coordinates for picking   |
+| `/camera/camera/color/image_rect_raw` | `sensor_msgs/Image`              | D405 camera color image          |
+| `/camera/camera/depth/image_rect_raw` | `sensor_msgs/Image`              | D405 camera depth image          |
+| `/cmd_vel`                          | `geometry_msgs/Twist`            | Velocity command for mobile base |
